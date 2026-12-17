@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface-muted: #f8fafc;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --success-bg: #ecfdf5;
+            --success-border: #a7f3d0;
+            --success-text: #065f46;
+            --error-bg: #fef2f2;
+            --error-border: #fecaca;
+            --error-text: #991b1b;
+            --danger: #dc2626;
+            --danger-soft: #fee2e2;
+            --radius: 14px;
+            --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at top left, #eef2ff 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+            padding: 40px 20px 64px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-size: clamp(1.75rem, 3vw, 2.35rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .shorten-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .url-input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px 16px;
+            font-size: 0.98rem;
+            color: var(--text);
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        .url-input:focus {
+            background: var(--surface);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+        }
+
+        .btn-primary {
+            padding: 13px 22px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .alert {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 0.93rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .alert-error {
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: var(--error-text);
+        }
+
+        .alert-success {
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success-text);
+        }
+
+        .generated-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .generated-link {
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .generated-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-secondary {
+            padding: 7px 13px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-muted);
+            border-color: #cbd5e1;
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .table-header h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .count-pill {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.92rem;
+        }
+
+        thead {
+            background: var(--surface-muted);
+        }
+
+        th {
+            padding: 12px 16px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .short-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .short-link {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+            background: var(--primary-soft);
+            padding: 4px 9px;
+            border-radius: 6px;
+        }
+
+        .short-link:hover {
+            text-decoration: underline;
+        }
+
+        .redirect-cell {
+            max-width: 380px;
+        }
+
+        .redirect-link {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .redirect-link:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        .clicks-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            padding: 3px 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--primary);
+            background: var(--primary-soft);
+            border-radius: 999px;
+        }
+
+        .btn-icon {
+            padding: 5px 9px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-icon:hover {
+            color: var(--text);
+            background: var(--surface-muted);
+        }
+
+        .btn-delete {
+            color: var(--danger);
+            border-color: #fecaca;
+        }
+
+        .btn-delete:hover {
+            color: var(--danger);
+            background: var(--danger-soft);
+            border-color: #fca5a5;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 24px 14px 48px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .btn-primary {
+                width: 100%;
+            }
+
+            .redirect-cell {
+                max-width: 190px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <span class="badge">URL Shortener</span>
+            <h1>Shorten &amp; Track Your Links</h1>
+            <p>Paste a long URL below to create a compact short link and monitor click counts.</p>
+        </header>
+
+        <section class="card">
+            <form class="shorten-form" method="POST" action="/url">
+                <label class="form-label" for="url-input">Enter Original URL</label>
+                <div class="input-group">
+                    <input
+                        class="url-input"
+                        type="text"
+                        id="url-input"
+                        name="url"
+                        placeholder="https://example.com/your-long-link"
+                        autocomplete="off"
+                        required
+                    />
+                    <button class="btn-primary" type="submit">Shorten URL</button>
+                </div>
+            </form>
+
+            <% if (locals.error) { %>
+                <div class="alert alert-error" role="alert">
+                    <span><%= error %></span>
+                </div>
+            <% } %>
+
+            <% if (locals.id) { 
+                const generatedUrl = `${locals.baseUrl || ''}/${id}`;
+            %>
+                <div class="alert alert-success" role="status">
+                    <div class="generated-info">
+                        <strong>Generated URL:</strong>
+                        <a class="generated-link" href="/<%= id %>" target="_blank" rel="noopener noreferrer">
+                            <%= generatedUrl %>
+                        </a>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        data-copy="<%= generatedUrl %>"
+                        onclick="copyLink(this)"
+                    >
+                        Copy Link
+                    </button>
+                </div>
+            <% } %>
+        </section>
+
+        <section class="card">
+            <div class="table-header">
+                <h2>Shortened Links</h2>
+                <span class="count-pill" id="total-links-count">
+                    <%= (locals.urls || []).length %> <%= (locals.urls || []).length === 1 ? 'link' : 'links' %>
+                </span>
+            </div>
+
+            <% if (locals.urls && urls.length > 0) { %>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Short ID</th>
+                                <th>Redirect URL</th>
+                                <th>Clicks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="urls-table-body">
+                            <% urls.forEach((url, index) => { 
+                                const fullShortUrl = `${locals.baseUrl || ''}/${url.shortId}`;
+                            %>
+                                <tr data-short-id="<%= url.shortId %>">
+                                    <td><%= index + 1 %></td>
+                                    <td>
+                                        <div class="short-cell">
+                                            <a
+                                                class="short-link"
+                                                href="/<%= url.shortId %>"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                <%= url.shortId %>
+                                            </a>
+                                            <button
+                                                type="button"
+                                                class="btn-icon"
+                                                data-copy="<%= fullShortUrl %>"
+                                                onclick="copyLink(this)"
+                                            >
+                                                Copy
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td class="redirect-cell">
+                                        <a
+                                            class="redirect-link"
+                                            href="<%= url.redirectURL %>"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            title="<%= url.redirectURL %>"
+                                        >
+                                            <%= url.redirectURL %>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="clicks-badge"><%= url.visitHistory.length %></span>
+                                    </td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="btn-icon btn-delete"
+                                            onclick="deleteLink('<%= url.shortId %>', this)"
+                                        >
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="empty-state">
+                    No links shortened yet. Enter a URL above to create your first short link.
+                </div>
+            <% } %>
+        </section>
+    </div>
+
+    <script>
+        async function copyLink(button) {
+            const text = button.getAttribute("data-copy");
+            if (!text) return;
+
+            const originalLabel = button.textContent.trim();
+            try {
+                await navigator.clipboard.writeText(text);
+                button.textContent = "Copied!";
+            } catch {
+                button.textContent = "Failed";
+            }
+            setTimeout(() => {
+                button.textContent = originalLabel;
+            }, 1500);
+        }
+
+        async function deleteLink(shortId, button) {
+            button.disabled = true;
+            try {
+                const res = await fetch(`/${encodeURIComponent(shortId)}`, {
+                    method: "DELETE",
+                });
+                if (!res.ok) {
+                    button.disabled = false;
+                    return;
+                }
+                const row = button.closest("tr");
+                if (row) row.remove();
+
+                const tbody = document.getElementById("urls-table-body");
+                const countPill = document.getElementById("total-links-count");
+                if (tbody && countPill) {
+                    const rows = Array.from(tbody.querySelectorAll("tr"));
+                    rows.forEach((tr, idx) => {
+                        if (tr.firstElementChild) {
+                            tr.firstElementChild.textContent = String(idx + 1);
+                        }
+                    });
+                    countPill.textContent = `${rows.length} ${rows.length === 1 ? "link" : "links"}`;
+                }
+            } catch {
+                button.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>
