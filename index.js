@@ -1,7 +1,10 @@
 const express = require("express");
-const { connectToMongoDB } = require('./connect')
+const path = require("path");
+const { connectToMongoDB } = require('./connect');
 const urlRoute = require("./routes/url");
+const staticRoute = require("./routes/staticRouter");
 const { handleGetRedirectURL, handleDeleteShortURL } = require('./controllers/url');
+
 const app = express();
 const PORT = 8000;
 
@@ -15,8 +18,13 @@ connectToMongoDB('mongodb://127.0.0.1:27017/url-shortener')
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.set("view engine", "ejs");
+app.set("views", path.resolve("./views"));
+
+app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 app.use("/url", urlRoute);
+app.use("/", staticRoute);
 
 app.get('/:shortId', handleGetRedirectURL);
 app.delete('/:shortId', handleDeleteShortURL);

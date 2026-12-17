@@ -1,5 +1,5 @@
 const express = require("express");
-const {handleGenerateNewShortURL, handleGetAnalytics, handleGetRedirectURL, handleDeleteShortURL} = require("../controllers/url");
+const { handleGenerateNewShortURL, handleGetAnalytics, handleGetRedirectURL, handleDeleteShortURL } = require("../controllers/url");
 
 const router = express.Router();
 
@@ -11,6 +11,6 @@ router.get("/:shortId", handleGetRedirectURL);
 
 router.delete("/:shortId", handleDeleteShortURL);
 
-module.exports = router; 
+module.exports = router;
 
 
