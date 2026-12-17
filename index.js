@@ -21,8 +21,6 @@ app.use(express.urlencoded({ extended: false }));
 app.set("view engine", "ejs");
 app.set("views", path.resolve("./views"));
 
-app.get('/favicon.ico', (req, res) => res.status(204).end());
-
 app.use("/url", urlRoute);
 app.use("/", staticRoute);
 
