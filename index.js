@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const { connectToMongoDB } = require('./connect');
@@ -6,9 +7,10 @@ const staticRoute = require("./routes/staticRouter");
 const { handleGetRedirectURL, handleDeleteShortURL } = require('./controllers/url');
 
 const app = express();
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
+const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/url-shortener";
 
-connectToMongoDB('mongodb://127.0.0.1:27017/url-shortener')
+connectToMongoDB(MONGODB_URI)
     .then(() => {
         console.log("MongoDB Connected\n");
     })
